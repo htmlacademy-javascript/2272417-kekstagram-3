@@ -41,11 +41,7 @@ const createComment = ({ avatar, name, message }) => {
 //Обновляет счетчик показанных комментариев и видимость кнопки "Загрузить еще"
 const updateCommentsCounter = () => {
   shownCount.textContent = shownComments;
-  if (shownComments >= currentPhotoComments.length) {
-    commentsLoader.classList.add('hidden');
-  } else {
-    commentsLoader.classList.remove('hidden');
-  }
+  commentsLoader.classList.toggle('hidden', shownComments >= currentPhotoComments.length);
 };
 
 //Порционно отрисовывает комментарии
