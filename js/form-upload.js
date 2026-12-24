@@ -1,5 +1,6 @@
 import { isEscapeKey } from './util.js';
 import { initValidation } from './form-validation.js';
+import { initScale, initEffects, resetImageEditor } from './image-editor.js';
 
 //Dom-элементы
 const uploadForm = document.querySelector('.img-upload__form');
@@ -26,6 +27,7 @@ function closeUploadPictureModal () {
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   uploadForm.reset();
+  resetImageEditor();
   picturePreview.src = DEFAULT_PREVIEW_SRC;
   if (currentPreviewUrl) {
     URL.revokeObjectURL(currentPreviewUrl);
@@ -70,6 +72,8 @@ const onCloseButtonClick = () => {
 const initUploadImg = () => {
   pictureUploadInput.addEventListener('change', onPictureUploadInputChange);
   editPictureModalCloseButton.addEventListener('click', onCloseButtonClick);
+  initScale();
+  initEffects();
   pristine = initValidation(uploadForm);
   uploadForm.addEventListener('submit', onFormSubmit);
 };
