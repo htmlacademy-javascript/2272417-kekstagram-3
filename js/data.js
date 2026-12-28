@@ -62,12 +62,12 @@ const DESCRIPTIONS = [
 
 //Константы по ТЗ
 const OBJECT_QNT = 25;
-const MIN_LIKES = 15;
-const MAX_LIKES = 200;
-const MIN_COMMENTS = 0;
-const MAX_COMMENTS = 30;
-const MIN_AVATAR = 1;
-const MAX_AVATAR = 6;
+const LIKES_MIN = 15;
+const LIKES_MAX = 200;
+const COMMENTS_MIN = 0;
+const COMMENTS_MAX = 30;
+const AVATAR_MIN = 1;
+const AVATAR_MAX = 6;
 
 //Генераторы id
 const idGenerator = () => {
@@ -94,7 +94,7 @@ const createMessage = (messageList) => {
 
 const createComment = () => {
   const id = getCommentId();
-  const avatar = `img/avatar-${getRandomNumberInRange(MIN_AVATAR, MAX_AVATAR)}.svg`;
+  const avatar = `img/avatar-${getRandomNumberInRange(AVATAR_MIN, AVATAR_MAX)}.svg`;
   const message = createMessage(MESSAGES);
   const name = getRandomElement(NAMES);
   return {
@@ -105,13 +105,13 @@ const createComment = () => {
   };
 };
 
-const createComments = () => Array.from({ length: getRandomNumberInRange(MIN_COMMENTS, MAX_COMMENTS) }, createComment);
+const createComments = () => Array.from({ length: getRandomNumberInRange(COMMENTS_MIN, COMMENTS_MAX) }, createComment);
 
 const createPhoto = () => {
   const id = getPhotoId();
   const url = `photos/${id}.jpg`;
   const description = getRandomElement(DESCRIPTIONS);
-  const likes = getRandomNumberInRange(MIN_LIKES, MAX_LIKES);
+  const likes = getRandomNumberInRange(LIKES_MIN, LIKES_MAX);
   const comments = createComments();
   return {
     id,
