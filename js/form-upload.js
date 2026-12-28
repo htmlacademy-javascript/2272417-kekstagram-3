@@ -1,6 +1,8 @@
 import { isEscapeKey } from './util.js';
 import { initValidation } from './form-validation.js';
-import { initScale, initEffects, resetImageEditor } from './image-editor.js';
+import { initEffects, resetEffects } from './effects-editor.js';
+import { initScale, resetScale } from './scale-editor.js';
+
 
 //Dom-элементы
 const uploadForm = document.querySelector('.img-upload__form');
@@ -12,7 +14,7 @@ const picturePreview = uploadForm.querySelector('.img-upload__preview img');
 //Состояния
 let currentPreviewUrl = null; //иницилизирует превью для загруженного изображения
 let pristine = null; //создает объект pristine для валидации
-const DEFAULT_PREVIEW_SRC = picturePreview.src; //хранит образец фотографии (первоначальный шаблон)
+const defaultPreviewSrc = picturePreview.src; //хранит образец фотографии (первоначальный шаблон)
 
 //Открытие окна загрузки изображения
 const openUploadPictureModal = () => {
@@ -26,9 +28,11 @@ function closeUploadPictureModal () {
   uploadPictureModal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
+  pristine.reset();
   uploadForm.reset();
-  resetImageEditor();
-  picturePreview.src = DEFAULT_PREVIEW_SRC;
+  resetEffects();
+  resetScale();
+  picturePreview.src = defaultPreviewSrc;
   if (currentPreviewUrl) {
     URL.revokeObjectURL(currentPreviewUrl);
     currentPreviewUrl = null;

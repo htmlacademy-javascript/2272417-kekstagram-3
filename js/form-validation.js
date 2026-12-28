@@ -5,30 +5,43 @@ const HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
 const HASHTAGS_MAX = 5;
 const COMMENT_MAX_LENGTH = 140;
 
+// Состояния
+let hashtagErrorMessage = '';
+
 //Получает строку с хэштагами и превращает в массив
 const getHashtags = (value) => {
   const trimmed = value.trim();
   return trimmed === '' ? [] : trimmed.split(/\s+/);
 };
 
-//Проверки для валидации через Pristine
-const hasValidFormat = (value) => {
+const checkHashtags = (value) => {
   const hashtags = getHashtags(value);
-  return hashtags.every((hashtag) => HASHTAG_REGEX.test(hashtag));
-};
+  hashtagErrorMessage = '';
 
-const hasNoDuplicates = (value) => {
-  const hashtags = getHashtags(value);
+  if (hashtags.length === 0) {
+    return true;
+  }
+
+  if (!hashtags.every((hashtag) => HASHTAG_REGEX.test(hashtag))) {
+    hashtagErrorMessage = 'Хэштег должен начинаться с #, не содержать пробелов, спецсимволов, эмодзи, знаков пунктуации';
+    return false;
+  }
+
   const lowercase = hashtags.map((hashtag) => hashtag.toLowerCase());
-  return new Set(lowercase).size === hashtags.length;
+  if (new Set(lowercase).size !== hashtags.length) {
+    hashtagErrorMessage = 'Хэштеги повторяются';
+    return false;
+  }
+
+  if (hashtags.length > HASHTAGS_MAX) {
+    hashtagErrorMessage = 'Превышено количество хэштегов';
+    return false;
+  }
+  return true;
 };
 
-const hasMaxCount = (value) => {
-  const hashtags = getHashtags(value);
-  return hashtags.length <= HASHTAGS_MAX;
-};
 
-const hasMaxLength = (value) => value.length <= COMMENT_MAX_LENGTH;
+const checkMaxLength = (value) => value.length <= COMMENT_MAX_LENGTH;
 
 //Инициализирует все проверки
 const initValidation = (form) => {
@@ -40,11 +53,8 @@ const initValidation = (form) => {
     errorTextParent: 'img-upload__field-wrapper',
     errorTextClass: 'img-upload__field-wrapper--error'
   });
-
-  pristine.addValidator(hashtagsText, hasValidFormat, 'Хэштег должен начинаться с # и не содержать пробелов, спецсимволов, эмодзи, знаков пунктуации');
-  pristine.addValidator(hashtagsText, hasNoDuplicates, 'Хэштеги повторяются');
-  pristine.addValidator(hashtagsText, hasMaxCount, 'Превышено количество хэштегов');
-  pristine.addValidator(descriptionText, hasMaxLength, 'Длина комментария больше 140 символов');
+  pristine.addValidator(hashtagsText, checkHashtags, () => hashtagErrorMessage);
+  pristine.addValidator(descriptionText, checkMaxLength, 'Длина комментария больше 140 символов');
 
   [hashtagsText, descriptionText].forEach((field) => {
     field.addEventListener('keydown', (evt) => {
